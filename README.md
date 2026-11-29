@@ -7,6 +7,7 @@ It opens your running app in a Chromium-based browser at a desktop and a mobile 
 - a web font that failed to load and fell back to another font
 - a weight with no matching `@font-face`, drawn faked or as another weight
 - a font size, line height, weight, letter spacing or variable-font axis that isn't in the baseline, at either viewport
+- text that switches to another of your styles, like a footer link taking the caption style
 - a changed transition or animation
 - motion that still runs when the user asks for reduced motion
 
@@ -48,7 +49,7 @@ cp -r node_modules/kolophon/skills/kolophon .claude/skills/
 
 ## What it doesn't check
 
-Colors, layout and spacing, dark mode, text hidden at load, shadow roots and iframes, or motion started by JavaScript, scroll or hover. It also misses text that moves to another style the baseline already has. A pass says nothing about these.
+Colors, layout and spacing, dark mode, text hidden at load, shadow roots and iframes, or motion started by JavaScript, scroll or hover. It sees text switch styles only by kind of element (its tag inside `header`, `nav`, `main`, `footer` or `aside`), so it misses a switch to a style that the same kind of element already uses elsewhere on the page. A pass says nothing about these.
 
 ## License
 

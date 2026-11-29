@@ -11,7 +11,7 @@ const toView = (t) => toFullView(t, noMotion);
 
 const style = (over = {}) => ({
   family: "Inter, sans-serif", weight: "400", size: "16px", lineHeight: "24px", letterSpacing: "normal", style: "normal",
-  variationSettings: "normal", elements: 1, chars: 9, tags: ["p"], sample: "x", selector: "#body",
+  variationSettings: "normal", elements: 1, chars: 9, tags: ["p"], sample: "x", selector: "#body", roles: [{ role: "p", selector: "#body" }],
   rendered: [{ name: "Inter", custom: true, glyphs: 10 }], fallbackGlyphs: 0, weightCovered: true, ...over,
 });
 const axes = [{ tag: "wght", name: "Weight", min: 100, default: 400, max: 900 }];
@@ -19,11 +19,25 @@ const family = (over = {}) => ({
   name: "Inter", stack: "Inter, sans-serif", chars: 1, webFont: true, faces: [{ weight: "400", style: "normal", status: "loaded" }], variable: true, axes, ...over,
 });
 const page = (styles = [style()], families = [family()], unmeasured = []) => ({ styles, families, unmeasured, hidden: 0 });
-const heading = style({ size: "28px", lineHeight: "36px", weight: "600", selector: "h2" });
+const heading = style({ size: "28px", lineHeight: "36px", weight: "600", selector: "h2", roles: [{ role: "h2", selector: "h2" }] });
 const base = toView(page([style(), heading]));
 
 test("no drift when nothing changed", () => {
   assert.deepEqual(compare(base, page([style(), heading])), { drift: [], notes: [], unmeasured: [] });
+});
+
+test("text moved into another baseline style is drift, by role", () => {
+  const moved = style({ size: "28px", lineHeight: "36px", weight: "600", selector: "h2", roles: [{ role: "h2", selector: "h2" }, { role: "footer a", selector: "footer > a" }] });
+  const b = toView(page([style({ roles: [{ role: "p", selector: "p" }, { role: "footer a", selector: "footer > a" }] }), heading]));
+  const { drift } = compare(b, page([style(), moved]));
+  assert.equal(drift.length, 1);
+  assert.match(drift[0].found, /^footer a now uses Inter, sans-serif, 28px\/36px, weight 600, a baseline style it didn't use before$/);
+  assert.deepEqual(drift[0].where, ["footer > a"]);
+  assert.deepEqual(drift[0].hints, ["baseline footer a: Inter, sans-serif, 16px/24px, weight 400"]);
+
+  assert.deepEqual(compare(base, page([style(), moved])).drift, [], "a role the baseline never had is new content");
+  const both = toView(page([style({ roles: [{ role: "p", selector: "p" }, { role: "h2", selector: "h3" }] }), heading]));
+  assert.deepEqual(compare(both, page([style(), heading])).drift, [], "a role may use any style it had in the baseline");
 });
 
 test("a new style names the value, the selector and the nearest baseline value", () => {
@@ -143,13 +157,13 @@ test("the report merges viewports and limits lists", () => {
 
 test("reads back what it writes, and refuses anything else", () => {
   const viewports = { desktop: { width: 1 } };
-  const good = { version: 3, baseUrl: "http://localhost:3000", viewports, pages: { "/": { desktop: base } } };
+  const good = { version: 4, baseUrl: "http://localhost:3000", viewports, pages: { "/": { desktop: base } } };
   assert.deepEqual(parseBaseline(serialize(good), viewports), good);
 
   const bad = (over) => () => parseBaseline(JSON.stringify({ ...good, ...over }), viewports);
   assert.throws(() => parseBaseline("{", viewports), /isn't valid JSON/);
   assert.throws(() => parseBaseline("null", viewports), /isn't a kolophon baseline/);
-  assert.throws(bad({ version: 2 }), /format version 2.*snapshot <url\.\.\.> --update/);
+  assert.throws(bad({ version: 3 }), /format version 3.*snapshot <url\.\.\.> --update/);
   assert.throws(bad({ viewports: { desktop: { width: 2 } } }), /different viewports/);
   assert.throws(bad({ pages: {} }), /no pages/);
   assert.throws(bad({ pages: { "/": {} } }), /incomplete for \/ \(desktop\)/);

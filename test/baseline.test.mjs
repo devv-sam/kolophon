@@ -5,7 +5,7 @@ import { parseUrls } from "../dist/snapshot.js";
 
 const style = (over = {}) => ({
   family: "Inter, sans-serif", weight: "400", size: "16px", lineHeight: "24px", letterSpacing: "normal", style: "normal",
-  variationSettings: "normal", elements: 3, chars: 120, tags: ["p"], sample: "Secret copy", selector: "#private",
+  variationSettings: "normal", elements: 3, chars: 120, tags: ["p"], sample: "Secret copy", selector: "#private", roles: [{ role: "main p", selector: "#private" }],
   rendered: [{ name: "Menlo", custom: false, glyphs: 10 }], fallbackGlyphs: 0, weightCovered: null, ...over,
 });
 const family = (over = {}) => ({ name: "Inter", stack: "Inter, sans-serif", chars: 1, webFont: true, faces: [], variable: false, axes: [], ...over });
@@ -15,7 +15,7 @@ const view = (styles, families = [family()]) => toView({ styles, families, unmea
 test("keeps design values and nothing that varies with content or machine", () => {
   const v = view([style()]);
   assert.deepEqual(v.styles, [
-    { family: "Inter, sans-serif", size: "16px", lineHeight: "24px", weight: "400", letterSpacing: "normal", style: "normal", variationSettings: "normal" },
+    { family: "Inter, sans-serif", size: "16px", lineHeight: "24px", weight: "400", letterSpacing: "normal", style: "normal", variationSettings: "normal", roles: ["main p"] },
   ]);
   assert.doesNotMatch(JSON.stringify(v), /Secret|private|Menlo|120/);
 });

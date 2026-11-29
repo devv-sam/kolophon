@@ -28,6 +28,8 @@ export interface TextStyle {
   sample: string;
   /** Finds the first element in this style. */
   selector: string;
+  /** What kinds of element use this style, e.g. `footer a`, with the first such element. */
+  roles: { role: string; selector: string }[];
   rendered: RenderedFont[];
   /** Glyphs drawn by something other than the first family in the stack; null when Chrome reported no fonts. */
   fallbackGlyphs: number | null;
@@ -117,11 +119,17 @@ function extractTypography(): { data: PageTypography; nodes: (Text | Element)[] 
         tags: [],
         sample: sample.slice(0, 40),
         selector: selectorOf(el) + pseudo,
+        roles: [],
         nodes: [],
       };
       styles.set(key, group);
     }
     const tag = el.tagName.toLowerCase() + pseudo;
+    // The tag inside its nearest landmark: stable when content is added or reordered, unlike a positional selector.
+    // shortcut: landmarks by tag only, not ARIA role attributes; add those if apps build landmarks from divs.
+    const landmark = el.closest("header, nav, main, footer, aside");
+    const role = landmark && landmark !== el ? `${landmark.localName} ${tag}` : tag;
+    if (!group.roles.some((r) => r.role === role)) group.roles.push({ role, selector: selectorOf(el) + pseudo });
     group.elements++;
     group.chars += chars;
     group.nodes.push(...nodes);

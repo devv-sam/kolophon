@@ -121,6 +121,15 @@ test("changed motion fails, and so does losing reduced-motion support", async ()
   assert.match(reduced.stdout, /Now moves even when the user asks for reduced motion[\s\S]*^1 finding\./m);
 });
 
+test("text moved into another baseline style fails, naming its role", async () => {
+  await snapshot("typography.html");
+  change = (html) => html.replace("</style>", "footer a { font: 500 14px/20px Arial, sans-serif; letter-spacing: 0.5px; }</style>");
+  const res = await run(["check"]);
+  assert.equal(res.code, 1, res.stdout + res.stderr);
+  assert.match(res.stdout, /DRIFT {2}footer a now uses Arial, sans-serif, 14px\/20px, weight 500, letter-spacing 0.5px, a baseline style it didn't use before\n {2}at {3}\/typography\.html \(desktop, mobile\): body > footer > a\n {2}hint baseline footer a: Arial, sans-serif, 16px\/24px, weight 400/);
+  assert.match(res.stdout, /^1 finding\./m);
+});
+
 test("removed text is a note, not drift", async () => {
   await snapshot("typography.html");
   change = (html) => html.replace("<button>Action</button>", "");
