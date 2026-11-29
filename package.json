@@ -11,7 +11,7 @@
   "author": "devv-sam",
   "repository": {
     "type": "git",
-    "url": "https://github.com/devv-sam/kolophon.git"
+    "url": "git+https://github.com/devv-sam/kolophon.git"
   },
   "homepage": "https://github.com/devv-sam/kolophon#readme",
   "bugs": "https://github.com/devv-sam/kolophon/issues",
