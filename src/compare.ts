@@ -196,6 +196,18 @@ export function compare(baseline: BaselineView, t: Typography, m: Motion | null)
         ],
       });
     }
+    // A baseline style on a kind of element that only used other styles in the baseline. A kind the baseline never had is new content.
+    for (const { role, selector } of match ? s.roles : []) {
+      const before = baseline.styles.filter((b) => b.roles.includes(role));
+      if (match!.roles.includes(role) || !before.length) continue;
+      drift.push({
+        cause: `role ${role} ${key}`,
+        found: `${role} now uses ${describe(style)}, a baseline style it didn't use before`,
+        where: [selector],
+        hints: before.map((b) => `baseline ${role}: ${describe(b)}`),
+        fix: `Give it the style ${role} has in the baseline. If the change was asked for, the developer updates the baseline.`,
+      });
+    }
     // A new style is already a finding, so it only adds a font problem its font doesn't have in the baseline.
     const accepted = match ? [match] : baseline.styles.filter((b) => b.family === style.family);
     const worst = Math.max(0, ...accepted.map((b) => SEVERITY[b.fallback ?? "none"]));

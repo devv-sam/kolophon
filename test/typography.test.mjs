@@ -40,8 +40,12 @@ test("groups the rendered text styles", async () => {
   assert.equal(hidden, 1, "but it is counted");
 
   const [body, ...rest] = styles;
-  assert.deepEqual([body.size, body.weight, body.lineHeight, body.elements], ["16px", "400", "24px", 2]);
-  assert.deepEqual(body.tags, ["p"]);
+  assert.deepEqual([body.size, body.weight, body.lineHeight, body.elements], ["16px", "400", "24px", 3]);
+  assert.deepEqual(body.tags, ["p", "a"]);
+  assert.deepEqual(body.roles, [
+    { role: "p", selector: "body > p:nth-of-type(1)" },
+    { role: "footer a", selector: "body > footer > a" },
+  ], "the tag inside its nearest landmark, with the first element of each");
   assert.ok(rest.every((s) => s.chars < body.chars), "ranked by visible text");
 
   const heading = styles.find((s) => s.tags.includes("h1"));

@@ -3,7 +3,7 @@ import type { Animation, Motion, MotionSet, Transition } from "./motion.js";
 import type { TextStyle, Typography } from "./typography.js";
 
 export const BASELINE_FILE = "kolophon.json";
-export const BASELINE_VERSION = 3;
+export const BASELINE_VERSION = 4;
 
 export interface BaselineFont {
   family: string;
@@ -20,6 +20,8 @@ export interface BaselineStyle {
   letterSpacing: string;
   style: string;
   variationSettings: string;
+  /** Kinds of element that use this style, e.g. `footer a`: tag inside its nearest landmark. */
+  roles: string[];
   /** Present when the first family didn't draw all of the text. Depends on the machine's installed fonts. */
   fallback?: "all" | "some";
   /** Present when no loaded face covers the weight. */
@@ -83,6 +85,7 @@ export function toStyle(s: TextStyle): BaselineStyle {
     letterSpacing: round(s.letterSpacing),
     style: s.style,
     variationSettings: s.variationSettings,
+    roles: [...new Set(s.roles.map((r) => r.role))].sort(),
   };
   if (s.fallbackGlyphs) style.fallback = s.fallbackGlyphs === glyphs ? "all" : "some";
   if (s.weightCovered === false) style.weightCovered = false;
@@ -127,6 +130,7 @@ export function toView(t: Typography, m: Motion): BaselineView {
     const seen = styles.get(key);
     if (seen && seen.fallback !== style.fallback) style.fallback = "some";
     if (seen?.weightCovered === false) style.weightCovered = false;
+    if (seen) style.roles = [...new Set([...seen.roles, ...style.roles])].sort();
     styles.set(key, style);
   }
   return {
@@ -164,6 +168,7 @@ function isView(v: unknown): v is BaselineView {
     v.styles.every(
       (s) =>
         hasStrings(s, STYLE_FIELDS) &&
+        isStrings(s.roles) &&
         [undefined, "all", "some"].includes(s.fallback as string | undefined) &&
         [undefined, false].includes(s.weightCovered as false | undefined),
     ) &&
