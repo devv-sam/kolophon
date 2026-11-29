@@ -2,6 +2,18 @@
 
 Issues and pull requests are welcome.
 
+## Setup
+
+Needs Node 20+, pnpm 10 and a Chromium-based browser.
+
+```bash
+git clone https://github.com/devv-sam/kolophon.git
+cd kolophon && pnpm install && pnpm build
+pnpm compile && pnpm test
+```
+
+To try a local build in an app: `npm install --save-dev /path/to/kolophon`.
+
 ## Branches
 
 Branch from `main` and open PRs against `main`.

@@ -1,8 +1,7 @@
 {
   "name": "kolophon",
   "description": "Design checks for UI built by coding agents, measured on the rendered page.",
-  "private": true,
-  "version": "2.0.0-alpha.0",
+  "version": "0.1.0",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -12,17 +11,22 @@
   "author": "devv-sam",
   "repository": {
     "type": "git",
-    "url": "https://github.com/devv-sam/kolophon.git"
+    "url": "git+https://github.com/devv-sam/kolophon.git"
   },
   "homepage": "https://github.com/devv-sam/kolophon#readme",
   "bugs": "https://github.com/devv-sam/kolophon/issues",
   "bin": {
     "kolophon": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "skills"
+  ],
   "scripts": {
     "build": "tsc",
     "compile": "tsc --noEmit",
-    "test": "tsc && node --test"
+    "test": "tsc && node --test",
+    "prepack": "tsc"
   },
   "dependencies": {
     "chrome-launcher": "^1.2.2",
